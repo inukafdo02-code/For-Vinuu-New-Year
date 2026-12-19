@@ -1,69 +1,79 @@
 
-const pages = [...document.querySelectorAll('.page')];
-const music = document.getElementById('bgMusic');
-const musicToggle = document.getElementById('musicToggle');
-const musicLabel = document.getElementById('musicLabel');
-const particles = document.getElementById('particles');
+const pages = [...document.querySelectorAll(".page")];
 
-let currentPage = 0;
+const music = document.getElementById("bgMusic");
+const musicToggle = document.getElementById("musicToggle");
+const musicLabel = document.getElementById("musicLabel");
+const particles = document.getElementById("particles");
+
+let currentPage = Math.max(
+  0,
+  pages.findIndex(page => page.classList.contains("active"))
+);
 
 function showPage(index) {
-  pages[currentPage].classList.remove('active');
+  if (!pages[index]) return;
+
+  pages[currentPage]?.classList.remove("active");
   currentPage = index;
-  pages[currentPage].classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  burst(18);
+  pages[currentPage].classList.add("active");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  burst(20);
 }
 
 async function startMusic() {
-  const source = music.querySelector('source');
-
-  if (!source || !source.getAttribute('src')) {
-    musicLabel.textContent = 'Add music.mp3';
-    return;
-  }
+  if (!music) return;
 
   try {
     await music.play();
-    musicToggle.classList.add('playing');
-    musicLabel.textContent = 'Music on';
+    if (musicToggle) musicToggle.classList.add("playing");
+    if (musicLabel) musicLabel.textContent = "Music on";
   } catch (error) {
-    musicLabel.textContent = 'Tap music';
+    if (musicLabel) musicLabel.textContent = "Tap music";
   }
 }
 
-document.getElementById('openBtn').addEventListener('click', async () => {
-  await startMusic();
+// First page -> Letter page
+document.getElementById("openBtn")?.addEventListener("click", () => {
   showPage(1);
+  startMusic();
 });
 
-document.getElementById('finalBtn').addEventListener('click', () => {
+// Letter page -> Final page
+document.getElementById("finalBtn")?.addEventListener("click", () => {
   showPage(2);
 });
 
-musicToggle.addEventListener('click', async () => {
+musicToggle?.addEventListener("click", () => {
+  if (!music) return;
+
   if (music.paused) {
-    await startMusic();
+    startMusic();
   } else {
     music.pause();
-    musicToggle.classList.remove('playing');
-    musicLabel.textContent = 'Music off';
+    musicToggle.classList.remove("playing");
+    if (musicLabel) musicLabel.textContent = "Music off";
   }
 });
 
 function addParticle() {
-  const p = document.createElement('span');
-  p.className = 'particle';
+  if (!particles) return;
 
-  const symbols = ['♡', '♥', '✦', '❤', '🎉'];
-  p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+  const particle = document.createElement("span");
+  particle.className = "particle";
 
-  p.style.left = Math.random() * 100 + 'vw';
-  p.style.fontSize = (10 + Math.random() * 17) + 'px';
-  p.style.animationDuration = (7 + Math.random() * 8) + 's';
+  const symbols = ["♡", "♥", "✦", "❤", "🎉"];
+  particle.textContent =
+    symbols[Math.floor(Math.random() * symbols.length)];
 
-  particles.appendChild(p);
-  setTimeout(() => p.remove(), 16000);
+  particle.style.left = Math.random() * 100 + "vw";
+  particle.style.fontSize = (10 + Math.random() * 17) + "px";
+  particle.style.animationDuration = (7 + Math.random() * 8) + "s";
+
+  particles.appendChild(particle);
+
+  setTimeout(() => particle.remove(), 16000);
 }
 
 function burst(amount) {
